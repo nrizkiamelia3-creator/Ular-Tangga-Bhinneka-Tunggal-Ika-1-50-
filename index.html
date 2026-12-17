@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ular Tangga Bhinneka 1–50 · Game Interaktif Kelas IV SD</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg: #f8fafc;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #fefce8 55%, #f0fdf4 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+    .title-group span {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #ffffff; }
+    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--primary); border: 2px solid var(--border); }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Board Container */
+    .board-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+    .board-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      border: 3px solid #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .board-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .pawn-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .pawn {
+      position: absolute;
+      width: 3.6%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.74rem;
+      transform: translate(-50%, -50%);
+      transition: left 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 5;
+    }
+    .pawn.active-pawn {
+      z-index: 9;
+      animation: pawnPulse 1.15s ease-in-out infinite;
+    }
+    @keyframes pawnPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 0 0 0 rgba(255,255,255,0.85), 0 4px 12px rgba(0,0,0,0.4); }
+      50% { transform: translate(-50%, -56%) scale(1.22); box-shadow: 0 0 0 7px rgba(255,255,255,0), 0 8px 16px rgba(0,0,0,0.35); }
+    }
+    @keyframes boardShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px) rotate(-0.6deg); }
+      30% { transform: translateX(8px) rotate(0.6deg); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+    }
+    .board-stage.shake { animation: boardShake 0.48s ease; }
+
+    .stage-toast {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      padding: 12px 24px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.03em;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.32);
+      border: 3px solid #ffffff;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 20;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+    }
+    .stage-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .leg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Side Control Panel */
+    .side-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .turn-box {
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+    }
+    .turn-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .turn-name { font-size: 1.2rem; font-weight: 900; margin-top: 2px; }
+
+    .dice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .dice-face {
+      width: 78px;
+      height: 78px;
+      background: #ffffff;
+      border: 3px solid var(--primary);
+      border-radius: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 11px;
+      gap: 4px;
+      box-shadow: 0 5px 0 #cbd5e1;
+      transition: transform 0.15s ease;
+    }
+    .dice-face.rolling { animation: diceTumble 0.14s linear infinite; border-color: var(--amber); }
+    @keyframes diceTumble {
+      0% { transform: rotate(-16deg) scale(1.1); }
+      50% { transform: rotate(16deg) scale(1.14); }
+      100% { transform: rotate(-16deg) scale(1.1); }
+    }
+    .roll-btn {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: 0 4px 0 #1e40af;
+      letter-spacing: 0.02em;
+    }
+    .roll-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .roll-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #1e40af; }
+
+    .coop-btn {
+      border: 1.5px solid #f59e0b;
+      background: #fffbeb;
+      color: #b45309;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .coop-btn:hover { background: #fef3c7; }
+    .coop-btn:active { transform: scale(0.94); }
+
+    .timer-box {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .timer-box.hidden { display: none; }
+    .timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .timer-num {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-num.urgent { color: var(--red); animation: pawnPulseText 0.5s ease-in-out infinite; }
+    @keyframes pawnPulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: #16a34a;
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+    .timer-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .timer-btn.alt {
+      background: #e2e8f0;
+      color: var(--primary);
+    }
+    .pip {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: transparent;
+    }
+    .pip.on { background: #0f172a; }
+    .pip.red { background: #dc2626; }
+
+    .roll-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.08rem;
+      border-radius: 12px;
+    }
+
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .p-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .p-row.active {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+    .status-log {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.85rem;
+      color: var(--text);
+      min-height: 52px;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      border: 3px solid var(--primary);
+    }
+    .modal-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+    .modal-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .modal-box p {
+      margin: 0 0 14px 0;
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .modal-opts {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .m-opt {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .m-opt:hover:not(:disabled) { border-color: var(--blue); background: #eff6ff; }
+    .m-opt.right { border-color: var(--green); background: #dcfce7; color: #14532d; }
+    .m-opt.wrong { border-color: var(--red); background: #fee2e2; color: #7f1d1d; }
+    .modal-fb {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    /* Guide Tabbed Modal */
+    .guide-box {
+      max-width: 640px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .guide-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 12px 0;
+    }
+    .g-tab {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .g-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .guide-body {
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .g-panel { display: none; }
+    .g-panel.active { display: block; }
+    .g-panel h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+    .g-panel p {
+      margin: 0 0 8px 0;
+      font-size: 0.93rem;
+      font-weight: 500;
+    }
+    .g-panel ul, .g-panel ol {
+      margin: 0 0 10px 0;
+      padding-left: 20px;
+    }
+    .g-panel li { margin-bottom: 6px; }
+    .g-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+    }
+    .g-card.amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left-color: var(--amber);
+    }
+
+    @media (max-width: 860px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="title-group">
+      <h1>Ular Tangga Bhinneka Tunggal Ika (1–50)</h1>
+      <span>Fase B · Kelas IV SD · Elemen Bhinneka Tunggal Ika · Mode Offline 1 Perangkat Guru</span>
+    </div>
+    <div class="top-actions">
+      <select id="player-count" class="btn btn-outline" aria-label="Jumlah Kelompok">
+        <option value="2">2 Kelompok</option>
+        <option value="3">3 Kelompok</option>
+        <option value="4" selected>4 Kelompok</option>
+      </select>
+      <button class="btn btn-outline" id="btn-sound" type="button">Suara: Nyala</button>
+      <button class="btn btn-outline" id="btn-info-modal" type="button">CP-TP, Aturan &amp; Alternatif</button>
+      <button class="btn btn-amber" id="btn-restart" type="button">Ulangi</button>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <!-- BOARD -->
+    <section class="board-card">
+      <div class="board-stage">
+        <svg id="board-svg" class="board-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="pawn-layer" class="pawn-layer"></div>
+        <div id="stage-toast" class="stage-toast"></div>
+      </div>
+      <div class="legend-bar">
+        <span class="leg-pill"><span class="leg-dot" style="background:#16a34a;"></span>Tangga = Perilaku Baik (Naik)</span>
+        <span class="leg-pill"><span class="leg-dot" style="background:#dc2626;"></span>Ular = Pelanggaran (Turun)</span>
+        <span class="leg-pill"><span class="leg-dot" style="background:#2563eb;"></span>? Kartu Tahu</span>
+        <span class="leg-pill"><span class="leg-dot" style="background:#15803d;"></span>★ Kartu Aksi</span>
+        <span class="leg-pill"><span class="leg-dot" style="background:#d97706;"></span>♥ Kartu Sikap</span>
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <aside class="side-card">
+      <div class="turn-box" id="turn-box">
+        <div class="turn-label">Giliran Bermain</div>
+        <div class="turn-name" id="turn-name">Kelompok Merah</div>
+      </div>
+
+      <div class="dice-area">
+        <div class="dice-face" id="dice-face"></div>
+        <button class="btn btn-primary roll-btn" id="btn-roll" type="button">Lempar Dadu!</button>
+      </div>
+
+      <div class="status-log" id="status-log">Klik "Lempar Dadu!" untuk memulai petualangan dari kotak 1.</div>
+
+      <div class="players-list" id="players-list"></div>
+    </aside>
+  </main>
+</div>
+
+<!-- POPUP MODAL -->
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal-box" id="modal-box">
+    <span class="modal-tag" id="m-tag">MISI</span>
+    <h2 id="m-title">Judul</h2>
+    <p id="m-desc">Deskripsi</p>
+    <div class="timer-box hidden" id="timer-box">
+      <div class="timer-top">
+        <span style="font-size:0.82rem; font-weight:700; color:#475569;">Waktu Diskusi Kelompok</span>
+        <span class="timer-num" id="timer-num">30 dtk</span>
+        <span style="display:flex; gap:5px;">
+          <button type="button" class="timer-btn" id="timer-toggle">Mulai</button>
+          <button type="button" class="timer-btn alt" id="timer-reset">Reset</button>
+        </span>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+    </div>
+    <div class="modal-opts" id="m-opts"></div>
+    <div class="modal-fb hidden" id="m-fb"></div>
+    <button class="btn btn-primary" id="m-close" type="button" style="width:100%;">Lanjutkan</button>
+  </div>
+</div>
+
+<!-- GUIDE MODAL (CP-TP, ATURAN, CARA MAIN, ALTERNATIF) -->
+<div class="modal-backdrop hidden" id="guide-modal">
+  <div class="modal-box guide-box">
+    <span class="modal-tag" style="background:#1e3a5f; align-self:flex-start;">PANDUAN LENGKAP PERMAINAN</span>
+    <h2 style="margin-bottom:4px;">CP-TP, Aturan, Cara Main &amp; Alternatif Non-Digital</h2>
+    <div class="guide-tabs" role="tablist">
+      <button class="g-tab active" type="button" id="gtab-cp" data-tab="panel-cp">1. CP &amp; TP</button>
+      <button class="g-tab" type="button" id="gtab-aturan" data-tab="panel-aturan">2. Aturan Main</button>
+      <button class="g-tab" type="button" id="gtab-cara" data-tab="panel-cara">3. Cara Main</button>
+      <button class="g-tab" type="button" id="gtab-alt" data-tab="panel-alt">4. Alternatif Cetak</button>
+    </div>
+    <div class="guide-body">
+      <div class="g-panel active" id="panel-cp">
+        <h3>Capaian Pembelajaran (Fase B — Kelas IV SD)</h3>
+        <div class="g-card">
+          <strong>Elemen Bhinneka Tunggal Ika (Keputusan Kepala BSKAP No. 046/H/KR/2025):</strong><br>
+          <em>"Membedakan dan menghargai identitas, keluarga, dan teman-temannya sesuai budaya, suku bangsa, bahasa, agama dan kepercayaannya di lingkungan sekitar."</em>
+        </div>
+        <h3>Tujuan Pembelajaran (Format A–B–C–D)</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;"><strong>Keterangan:</strong> <strong>A</strong> = Audience (Sasaran), <strong>B</strong> = Behavior (Perilaku), <strong>C</strong> = Condition (Kondisi/Media), <strong>D</strong> = Degree (Tingkat Keberhasilan).</p>
+        <ul>
+          <li><strong>TP 1 (Civic Knowledge — Kartu Tahu):</strong> Melalui permainan Ular Tangga Bhinneka dan pembacaan Kartu Tahu <strong>(C)</strong>, peserta didik kelas IV SD <strong>(A)</strong> mampu mengidentifikasi serta membedakan identitas budaya, suku (Sasak, Samawa, Mbojo, Nusantara), bahasa daerah, dan 6 agama di Indonesia <strong>(B)</strong> dengan tepat minimal 3 dari 4 kasus <strong>(D)</strong>.</li>
+          <li><strong>TP 2 (Civic Skills — Kartu Aksi):</strong> Melalui simulasi situasi dan diskusi kelompok pada Kartu Aksi <strong>(C)</strong>, peserta didik kelas IV SD <strong>(A)</strong> mampu memilih dan mempraktikkan cara berkomunikasi serta bekerja sama dengan teman berbeda latar belakang budaya, bahasa, maupun agama <strong>(B)</strong> secara santun, adil, dan runtut <strong>(D)</strong>.</li>
+          <li><strong>TP 3 (Civic Dispositions — Kartu Sikap &amp; Tangga/Ular):</strong> Melalui refleksi pada Kartu Sikap serta pengalaman mendarat di kotak tangga dan ular <strong>(C)</strong>, peserta didik kelas IV SD <strong>(A)</strong> mampu menunjukkan sikap saling menghargai, empati, dan terbuka terhadap perbedaan identitas teman <strong>(B)</strong> secara jujur dan konsisten sepanjang permainan <strong>(D)</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="g-panel" id="panel-aturan">
+        <h3>Aturan Main Spesifik</h3>
+        <ol>
+          <li><strong>Pembagian Kelompok:</strong> Kelas dibagi menjadi 2–4 kelompok heterogen. Setiap giliran wajib diwakili oleh anggota kelompok yang <strong>berbeda</strong> (rotasi bergantian).</li>
+          <li><strong>Batas Diskusi 30 Detik:</strong> Saat mendapat Kartu Misi, kelompok penjawab diberi waktu maksimal 30 detik untuk berdiskusi di bangku sebelum menjawab atau memperagakan.</li>
+          <li><strong>Kotak Tangga (Perilaku Baik):</strong> Mendarat di petak 3, 12, 20, atau 28 membuat pion naik otomatis ke petak tujuan setelah membaca penguatan sikap toleransi.</li>
+          <li><strong>Kotak Ular (Pelanggaran Toleransi):</strong> Mendarat di petak 17, 26, 36, atau 48 membuat pion turun otomatis sebagai konsekuensi perilaku tidak toleran.</li>
+          <li><strong>Aturan 3 Kartu Misi:</strong> <em>Kartu Tahu</em> (jawab pilihan ganda kasus), <em>Kartu Aksi</em> (peragakan ucapan/tindakan santun bersama tim), dan <em>Kartu Sikap</em> (tentukan pilihan sikap terbaik beserta alasannya).</li>
+          <li><strong>Bonus Poin Kerja Sama &amp; Syarat Menang:</strong> Kelompok lain yang menyimak tertib dan memberi penilaian jempol dengan adil mendapat apresiasi. Pemenang adalah kelompok pertama yang mencapai petak <strong>50</strong> (atau petak tertinggi saat bel waktu habis).</li>
+        </ol>
+      </div>
+
+      <div class="g-panel" id="panel-cara">
+        <h3>Cara Main Langkah Demi Langkah</h3>
+        <ol>
+          <li><strong>Persiapan (1 Perangkat Guru):</strong> Buka berkas HTML ini secara <em>offline</em> di laptop/HP guru lalu tampilkan ke layar/proyektor (siswa tidak perlu HP). Pilih jumlah kelompok (2–4) pada menu kanan atas.</li>
+          <li><strong>Lempar Dadu:</strong> Perwakilan kelompok yang sedang mendapat giliran maju ke depan untuk menekan tombol <strong>Lempar Dadu!</strong>.</li>
+          <li><strong>Gerak Pion &amp; Misi:</strong> Pion otomatis melangkah sesuai angka dadu. Jika berhenti di kotak Tangga, Ular, atau Misi (? / ★ / ♥), guru membacakan <em>pop-up</em> yang muncul.</li>
+          <li><strong>Diskusi &amp; Penilaian:</strong> Kelompok penjawab berdiskusi 30 detik lalu menjawab/memperagakan aksi. Kelompok lain menyimak dan memberi tanda jempol setuju/tidak setuju.</li>
+          <li><strong>Lanjut Giliran:</strong> Klik tombol <strong>Lanjutkan</strong> pada <em>pop-up</em> untuk berpindah ke giliran kelompok berikutnya hingga ada pemenang di petak 50.</li>
+        </ol>
+      </div>
+
+      <div class="g-panel" id="panel-alt">
+        <h3>Alternatif Non-Digital (Tanpa Listrik / Proyektor)</h3>
+        <div class="g-card amber">
+          <strong>Zero-Craft Fallback (Tanpa Membuat Papan Ular Tangga Fisik):</strong><br>
+          Jika listrik padam atau proyektor tidak tersedia, guru tidak perlu repot memotong dan menempel papan ular tangga dari kertas manila.
+        </div>
+        <ol>
+          <li><strong>Gunakan 18 Kartu Misi Cetak:</strong> Cukup cetak 3 lembar A4 berkas <code>Kartu_Misi_Ular_Tangga_Kelas4_Bhinneka.pdf</code> (berisi 6 Kartu Tahu, 6 Kartu Aksi, dan 6 Kartu Sikap).</li>
+          <li><strong>Undian Kartu Bergilir:</strong> Perwakilan kelompok maju mengundi 1 kartu secara acak, berdiskusi 30 detik dengan kelompoknya, lalu menjawab atau memperagakan aksi di depan kelas.</li>
+          <li><strong>Papan Bintang di Papan Tulis:</strong> Setiap jawaban/peragaan tepat mendapat <strong>1 Bintang</strong> di papan tulis. Kelompok yang lebih dulu mengumpulkan <strong>5 Bintang</strong> menjadi pemenang.</li>
+        </ol>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="g-close" type="button" style="width:100%;">Tutup Panduan</button>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+<script>
+(function() {
+  // Audio
+  let soundOn = true;
+  let audioCtx = null;
+  function beep(freq, dur, type) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.11, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function playMelody(notes) {
+    notes.forEach(([freq, dur, delay, type]) => {
+      setTimeout(() => beep(freq, dur, type || 'triangle'), delay);
+    });
+  }
+  function sfxRight() { playMelody([[523, 0.12, 0, 'sine'], [659, 0.12, 95, 'sine'], [784, 0.24, 190, 'triangle']]); }
+  function sfxWrong() { playMelody([[260, 0.16, 0, 'sawtooth'], [195, 0.28, 130, 'sawtooth']]); }
+  function sfxLadder() { playMelody([[392, 0.1, 0, 'triangle'], [494, 0.1, 80, 'triangle'], [587, 0.1, 160, 'triangle'], [784, 0.28, 240, 'triangle']]); }
+  function sfxSnake() { playMelody([[440, 0.12, 0, 'sawtooth'], [370, 0.12, 100, 'sawtooth'], [294, 0.14, 200, 'sawtooth'], [196, 0.3, 310, 'sawtooth']]); }
+  function sfxWin() { playMelody([[523, 0.14, 0, 'triangle'], [659, 0.14, 110, 'triangle'], [784, 0.14, 220, 'triangle'], [1046, 0.4, 330, 'triangle']]); }
+  function sfxBonus6() { playMelody([[659, 0.1, 0, 'sine'], [880, 0.12, 85, 'sine'], [1046, 0.2, 175, 'triangle']]); }
+
+  // Stage Toast
+  let toastTimer = null;
+  function showToast(text, color) {
+    const el = document.getElementById('stage-toast');
+    if (!el) return;
+    clearTimeout(toastTimer);
+    el.textContent = text;
+    el.style.background = color || '#1e3a5f';
+    el.classList.add('show');
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1350);
+  }
+
+  // Confetti (offline vanilla canvas)
+  const confCanvas = document.getElementById('confetti-canvas');
+  const confCtx = confCanvas.getContext('2d');
+  let confParts = [];
+  let confRaf = null;
+  function resizeConfetti() {
+    confCanvas.width = window.innerWidth;
+    confCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeConfetti);
+  resizeConfetti();
+
+  function launchConfetti(count) {
+    const colors = ['#dc2626', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#ec4899', '#facc15'];
+    for (let i = 0; i < (count || 65); i++) {
+      confParts.push({
+        x: window.innerWidth * (0.25 + Math.random() * 0.5),
+        y: window.innerHeight * 0.42,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -Math.random() * 11 - 4,
+        g: 0.28 + Math.random() * 0.12,
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        color: colors[i % colors.length],
+        life: 85 + Math.random() * 35
+      });
+    }
+    if (!confRaf) tickConfetti();
+  }
+  function tickConfetti() {
+    confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    confParts = confParts.filter(p => p.life > 0);
+    for (const p of confParts) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.g;
+      p.rot += p.vr;
+      p.life -= 1;
+      confCtx.save();
+      confCtx.translate(p.x, p.y);
+      confCtx.rotate(p.rot);
+      confCtx.fillStyle = p.color;
+      confCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 35));
+      confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      confCtx.restore();
+    }
+    if (confParts.length > 0) {
+      confRaf = requestAnimationFrame(tickConfetti);
+    } else {
+      confRaf = null;
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    }
+  }
+
+  // 30-second Discussion Timer
+  let timerSec = 30;
+  let timerId = null;
+  function renderTimer() {
+    const num = document.getElementById('timer-num');
+    const fill = document.getElementById('timer-fill');
+    const btn = document.getElementById('timer-toggle');
+    num.textContent = timerSec + ' dtk';
+    num.classList.toggle('urgent', timerSec <= 5 && timerSec > 0);
+    fill.style.width = (timerSec / 30) * 100 + '%';
+    fill.style.backgroundColor = timerSec > 15 ? '#16a34a' : (timerSec > 7 ? '#d97706' : '#dc2626');
+    btn.textContent = timerId ? 'Jeda' : (timerSec === 0 ? 'Habis' : 'Mulai');
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    renderTimer();
+  }
+  function resetTimer() {
+    stopTimer();
+    timerSec = 30;
+    renderTimer();
+  }
+  document.getElementById('timer-toggle').addEventListener('click', () => {
+    if (timerId) { stopTimer(); return; }
+    if (timerSec <= 0) timerSec = 30;
+    timerId = setInterval(() => {
+      timerSec -= 1;
+      if (timerSec <= 5 && timerSec > 0) beep(760, 0.06, 'square');
+      if (timerSec <= 0) {
+        timerSec = 0;
+        stopTimer();
+        playMelody([[300, 0.18, 0, 'sawtooth'], [240, 0.25, 160, 'sawtooth']]);
+      } else {
+        renderTimer();
+      }
+    }, 1000);
+    renderTimer();
+  });
+  document.getElementById('timer-reset').addEventListener('click', resetTimer);
+
+  // Board Geometry (10x5, 1 bottom-left, 50 top-left)
+  function cellInfo(num) {
+    const idx = num - 1;
+    const rowB = Math.floor(idx / 10);
+    const pos = idx % 10;
+    const col = rowB % 2 === 0 ? pos : 9 - pos;
+    const x = col * 100;
+    const y = (4 - rowB) * 100;
+    return { col, rowB, x, y, cx: x + 50, cy: y + 50 };
+  }
+
+  const ladders = [
+    { from: 3, to: 22, label: 'Sapa Ramah', desc: 'Menyapa teman baru dari daerah lain dengan senyum dan ramah! Pionmu naik ke kotak 22.' },
+    { from: 12, to: 31, label: 'Hargai Adat', desc: 'Menghormati pakaian adat dan tradisi keluarga teman! Pionmu naik ke kotak 31.' },
+    { from: 20, to: 39, label: 'Hormat Ibadah', desc: 'Menjaga ketenangan saat teman berbeda agama sedang berdoa! Pionmu naik ke kotak 39.' },
+    { from: 28, to: 47, label: 'Kerja Sama', desc: 'Bekerja sama dalam piket kelas tanpa membeda-bedakan suku! Pionmu naik ke kotak 47.' }
+  ];
+
+  const snakes = [
+    { from: 17, to: 6, label: 'Ejek Logat', desc: 'Menertawakan logat bicara bahasa daerah teman membuat teman sedih. Pion turun ke kotak 6.' },
+    { from: 26, to: 15, label: 'Pilih Teman', desc: 'Hanya mau berteman dengan yang satu suku saja merusak kerukunan. Pion turun ke kotak 15.' },
+    { from: 36, to: 24, label: 'Ganggu Ibadah', desc: 'Berisik saat teman sedang beribadah adalah sikap tidak toleran. Pion turun ke kotak 24.' },
+    { from: 48, to: 34, label: 'Paksa Adat', desc: 'Memaksakan kebiasaan sendiri kepada teman berbeda budaya. Pion turun ke kotak 34.' }
+  ];
+
+  const missionSquares = {
+    5: 'TAHU', 9: 'AKSI', 14: 'SIKAP',
+    21: 'TAHU', 29: 'AKSI', 33: 'SIKAP',
+    40: 'TAHU', 44: 'AKSI', 46: 'SIKAP'
+  };
+
+  const cards = {
+    TAHU: [
+      { q: 'Di kelas kita ada teman dari suku Sasak, Samawa, dan Mbojo. Apa arti keberagaman suku tersebut?', opts: ['Semua suku setara dan saling melengkapi', 'Hanya satu suku yang boleh jadi ketua', 'Harus bermain terpisah-pisah'], ans: 0, ok: 'Benar! Semua suku bangsa setara sebagai bagian dari Indonesia.' },
+      { q: 'Mengapa kita memakai bahasa Indonesia di kelas meski punya bahasa daerah masing-masing?', opts: ['Supaya bahasa daerah dilupakan', 'Karena bahasa Indonesia adalah bahasa persatuan agar semua mengerti', 'Karena bahasa daerah tidak penting'], ans: 1, ok: 'Tepat! Bahasa daerah dijaga, bahasa Indonesia mempersatukan.' },
+      { q: 'Pasangan agama dan tempat ibadah yang tepat adalah...', opts: ['Hindu - Masjid', 'Islam - Pura', 'Hindu - Pura dan Islam - Masjid'], ans: 2, ok: 'Betul! Islam di Masjid, Hindu di Pura, Kristen/Katolik di Gereja, Buddha di Vihara, Konghucu di Klenteng.' },
+      { q: 'Apa arti semboyan "Bhinneka Tunggal Ika"?', opts: ['Sama persis tanpa perbedaan', 'Berbeda-beda tetapi tetap satu jua', 'Hidup sendiri-sendiri di daerah masing-masing'], ans: 1, ok: 'Mantap! Perbedaan justru menyatukan bangsa Indonesia.' },
+      { q: 'Umat Buddha dan umat Konghucu masing-masing beribadah di...', opts: ['Vihara dan Klenteng', 'Pura dan Masjid', 'Gereja dan Pura'], ans: 0, ok: 'Keren! Kalian hafal 6 agama dan tempat ibadahnya!' },
+      { q: 'Suku Sasak, Samawa, dan Mbojo merupakan suku asli dari provinsi...', opts: ['Jawa Barat', 'Nusa Tenggara Barat (NTB)', 'Kalimantan Timur'], ans: 1, ok: 'Benar sekali! Bangga mengenal keberagaman budaya lokal NTB!' }
+    ],
+    AKSI: [
+      { q: 'Ada teman pindahan yang logat daerahnya masih kental saat membaca. Apa aksi terbaikmu?', opts: ['Menirukan logatnya agar lucu', 'Menyapa ramah dan mengajaknya bermain bersama', 'Mendiamkannya saja'], ans: 1, ok: 'Hebat! Sekarang praktikkan 1 kalimat sapaan ramah bersama kelompokmu!' },
+      { q: 'Kelompokmu memilih makanan untuk acara kelas, tapi ada teman yang pantang makanan tertentu karena agamanya. Solusinya?', opts: ['Memilih makanan yang aman untuk semua anggota', 'Menyuruh teman itu tidak usah makan', 'Membatalkan acara'], ans: 0, ok: 'Adil sekali! Sebutkan 1 contoh makanan yang aman untuk semua!' },
+      { q: 'Dua temanmu salah paham karena arti kata bahasa daerah berbeda. Bagaimana cara menengahinya?', opts: ['Membela teman yang satu suku', 'Mendengarkan keduanya dan menjelaskan dengan tenang', 'Membiarkan mereka bertengkar'], ans: 1, ok: 'Keren! Ucapkan 1 kalimat penengah yang santun!' },
+      { q: 'Saat pembagian tugas kelompok, ada teman yang belum kebagian peran. Tindakan adilmu?', opts: ['Biarkan dia diam saja', 'Mengajak berdiskusi dan membagi tugas sesuai kemampuan', 'Menyuruhnya keluar dari kelompok'], ans: 1, ok: 'Bagus! Coba peragakan cara mengajak teman ikut bekerja sama!' },
+      { q: 'Temanmu membawa bekal makanan khas daerah yang belum pernah kamu lihat. Apa aksi santunmu?', opts: ['Mengatakan baunya aneh', 'Menghargai dan bertanya dengan sopan tentang makanannya', 'Menertawakan bekalnya'], ans: 1, ok: 'Sopan sekali! Peragakan kalimat pujian atau rasa ingin tahu yang ramah!' },
+      { q: 'Ada teman berbeda agama yang izin sebentar untuk beribadah saat kerja kelompok. Sikapmu?', opts: ['Mengizinkan dan tetap melanjutkan bagian tugas kelompok', 'Marah karena dia meninggalkan tugas', 'Menyembunyikan bukunya'], ans: 0, ok: 'Toleran banget! Praktikkan kalimat izin yang sopan saat beribadah!' }
+    ],
+    SIKAP: [
+      { q: 'Jika ada teman ditertawakan karena pakaian adat atau logatnya, bagaimana sikap empatimu?', promptOnly: true, guide: 'Ceritakan di depan teman bagaimana cara membelanya dengan santun!' },
+      { q: 'Saat teman berbeda agama berdoa di dekatmu, sikap tertib apa yang kamu lakukan?', promptOnly: true, guide: 'Ceritakan contoh sikap tenang dan menghormati!' },
+      { q: 'Sebutkan satu janji sikap baik menghargai perbedaan yang akan kamu lakukan hari ini!', promptOnly: true, guide: 'Sampaikan janjimu dengan jujur untuk mendapatkan +1 Bintang Sikap!' },
+      { q: 'Bagaimana perasaanmu jika kelompokmu kalah atau turun karena ular? Tunjukkan sikap sportif!', promptOnly: true, guide: 'Ucapkan 1 kalimat sportif untuk menyemangati kelompok sendiri dan teman!' },
+      { q: 'Ceritakan satu hal menyenangkan saat berteman dengan teman yang berbeda suku atau hobi!', promptOnly: true, guide: 'Bagikan pengalaman baikmu kepada seluruh kelas!' },
+      { q: 'Jika kamu tidak sengaja menyinggung perasaan teman karena beda kebiasaan, apa sikap terbaikmu?', promptOnly: true, guide: 'Peragakan cara meminta maaf dengan tulus dan jujur!' }
+    ]
+  };
+
+  function drawBoardSVG() {
+    const svg = document.getElementById('board-svg');
+    const palette = ['#f8fafc', '#fefce8', '#f0fdf4', '#eff6ff', '#fdf4ff'];
+    const ladderMap = Object.fromEntries(ladders.map(l => [l.from, l]));
+    const snakeMap = Object.fromEntries(snakes.map(s => [s.from, s]));
+    const cells = [], paths = [], labels = [];
+
+    for (let n = 1; n <= 50; n++) {
+      const c = cellInfo(n);
+      let bg = palette[(c.rowB * 3 + c.col) % palette.length];
+      if (n === 1) bg = '#bbf7d0';
+      else if (n === 50) bg = '#fde68a';
+      else if (ladderMap[n]) bg = '#dcfce7';
+      else if (snakeMap[n]) bg = '#fee2e2';
+      else if (missionSquares[n] === 'TAHU') bg = '#dbeafe';
+      else if (missionSquares[n] === 'AKSI') bg = '#dcfce7';
+      else if (missionSquares[n] === 'SIKAP') bg = '#fef3c7';
+
+      cells.push(`<rect x="${c.x}" y="${c.y}" width="100" height="100" fill="${bg}" stroke="#334155" stroke-width="2"/>`);
+      labels.push(`<rect x="${c.x+4}" y="${c.y+4}" width="32" height="22" rx="4" fill="rgba(255,255,255,0.88)"/><text x="${c.x+8}" y="${c.y+21}" font-size="17" font-weight="800" fill="#0f172a">${n}</text>`);
+
+      if (n === 1) {
+        labels.push(`<text x="${c.cx}" y="${c.y+72}" text-anchor="middle" font-size="20" font-weight="900" fill="#15803d">START</text>`);
+      } else if (n === 50) {
+        labels.push(`<text x="${c.cx}" y="${c.y+72}" text-anchor="middle" font-size="19" font-weight="900" fill="#b45309">FINISH</text>`);
+      } else if (ladderMap[n]) {
+        labels.push(`<rect x="${c.x+4}" y="${c.y+74}" width="92" height="22" rx="4" fill="#15803d"/><text x="${c.cx}" y="${c.y+89}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">▲ ${ladderMap[n].label}</text>`);
+      } else if (snakeMap[n]) {
+        labels.push(`<rect x="${c.x+4}" y="${c.y+74}" width="92" height="22" rx="4" fill="#dc2626"/><text x="${c.cx}" y="${c.y+89}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">▼ ${snakeMap[n].label}</text>`);
+      } else if (missionSquares[n]) {
+        const k = missionSquares[n];
+        const cfg = k === 'TAHU' ? ['#1d4ed8', '?'] : (k === 'AKSI' ? ['#15803d', '★'] : ['#d97706', '♥']);
+        labels.push(`<circle cx="${c.cx}" cy="${c.y+48}" r="15" fill="#fff" stroke="${cfg[0]}" stroke-width="2.5"/><text x="${c.cx}" y="${c.y+54}" text-anchor="middle" font-size="18" font-weight="900" fill="${cfg[0]}">${cfg[1]}</text><rect x="${c.x+6}" y="${c.y+74}" width="88" height="21" rx="4" fill="${cfg[0]}"/><text x="${c.cx}" y="${c.y+88}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${k}</text>`);
+      }
+    }
+
+    // Ladders
+    ladders.forEach((l, i) => {
+      const a = cellInfo(l.from), b = cellInfo(l.to);
+      const dx = b.cx - a.cx, dy = b.cy - a.cy, len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len, px = -uy * 12, py = ux * 12;
+      const sx1 = a.cx + ux * 16, sy1 = a.cy + uy * 16, sx2 = b.cx - ux * 16, sy2 = b.cy - uy * 16;
+      const col = i % 2 === 0 ? '#d97706' : '#0284c7';
+      paths.push(`<line x1="${sx1+px}" y1="${sy1+py}" x2="${sx2+px}" y2="${sy2+py}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity="0.9"/>`);
+      paths.push(`<line x1="${sx1-px}" y1="${sy1-py}" x2="${sx2-px}" y2="${sy2-py}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity="0.9"/>`);
+      const rungs = Math.max(3, Math.floor(len / 42));
+      for (let r = 1; r < rungs; r++) {
+        const t = r / rungs, rx = sx1 + (sx2 - sx1) * t, ry = sy1 + (sy2 - sy1) * t;
+        paths.push(`<line x1="${rx+px}" y1="${ry+py}" x2="${rx-px}" y2="${ry-py}" stroke="${col}" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>`);
+      }
+    });
+
+    // Snakes
+    const sCols = ['#16a34a', '#dc2626', '#7c3aed', '#ea580c'];
+    snakes.forEach((s, i) => {
+      const a = cellInfo(s.from), b = cellInfo(s.to);
+      const dx = b.cx - a.cx, dy = b.cy - a.cy, len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+      const sx = a.cx + ux * 10, sy = a.cy + uy * 10, ex = b.cx - ux * 12, ey = b.cy - uy * 12;
+      const mx = (sx + ex) / 2, my = (sy + ey) / 2, amp = 32;
+      const c1x = (sx + mx) / 2 + nx * amp, c1y = (sy + my) / 2 + ny * amp;
+      const d = `M ${sx} ${sy} Q ${c1x} ${c1y}, ${mx} ${my} T ${ex} ${ey}`;
+      const col = sCols[i % sCols.length];
+      paths.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" opacity="0.9"/>`);
+      paths.push(`<path d="${d}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 14" opacity="0.7"/>`);
+      paths.push(`<circle cx="${sx}" cy="${sy}" r="13" fill="${col}" stroke="#0f172a" stroke-width="2"/><circle cx="${sx-4}" cy="${sy-3}" r="2.5" fill="#fff"/><circle cx="${sx+4}" cy="${sy-3}" r="2.5" fill="#fff"/>`);
+    });
+
+    svg.innerHTML = cells.join('') + paths.join('') + labels.join('');
+  }
+
+  // Players & State
+  const basePlayers = [
+    { name: 'Kelompok Merah', short: 'M', color: '#dc2626', pos: 1, stars: 0 },
+    { name: 'Kelompok Biru', short: 'B', color: '#2563eb', pos: 1, stars: 0 },
+    { name: 'Kelompok Hijau', short: 'H', color: '#16a34a', pos: 1, stars: 0 },
+    { name: 'Kelompok Kuning', short: 'K', color: '#d97706', pos: 1, stars: 0 }
+  ];
+  let players = [];
+  let turn = 0;
+  let busy = false;
+  let gameOver = false;
+  let lastRolled = 1;
+  let cardIdx = { TAHU: 0, AKSI: 0, SIKAP: 0 };
+  let cardOrder = { TAHU: [], AKSI: [], SIKAP: [] };
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function initGame() {
+    stopTimer();
+    const count = parseInt(document.getElementById('player-count').value, 10);
+    players = basePlayers.slice(0, count).map(p => ({ ...p, pos: 1, stars: 0 }));
+    turn = 0;
+    busy = false;
+    gameOver = false;
+    lastRolled = 1;
+    cardIdx = { TAHU: 0, AKSI: 0, SIKAP: 0 };
+    cardOrder = {
+      TAHU: shuffleArr(cards.TAHU.map((_, i) => i)),
+      AKSI: shuffleArr(cards.AKSI.map((_, i) => i)),
+      SIKAP: shuffleArr(cards.SIKAP.map((_, i) => i))
+    };
+    document.getElementById('btn-roll').disabled = false;
+    document.getElementById('status-log').textContent = 'Klik "Lempar Dadu!" untuk memulai petualangan dari kotak 1.';
+    renderDice(1);
+    renderPlayers();
+    renderPawns();
+  }
+
+  function renderDice(val) {
+    const map = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+    const face = document.getElementById('dice-face');
+    const pips = map[val] || [4];
+    face.innerHTML = Array.from({ length: 9 }, (_, i) => {
+      const on = pips.includes(i);
+      return `<div class="pip ${on ? (val === 1 ? 'on red' : 'on') : ''}"></div>`;
+    }).join('');
+  }
+
+  function renderPlayers() {
+    const cur = players[turn];
+    const tName = document.getElementById('turn-name');
+    tName.textContent = cur.name;
+    tName.style.color = cur.color;
+
+    const listEl = document.getElementById('players-list');
+    listEl.innerHTML = players.map((p, i) => `
+      <div class="p-row ${i === turn ? 'active' : ''}" style="flex-direction:column; align-items:stretch; gap:5px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span style="width:12px; height:12px; border-radius:50%; background:${p.color}; display:inline-block;"></span>
+            ${p.name}
+          </span>
+          <span>Kotak ${p.pos} · ★ ${p.stars}</span>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="coop-btn" data-coop="${i}">+1 ★ Kerja Sama</button>
+        </div>
+      </div>
+    `).join('');
+    listEl.querySelectorAll('.coop-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.coop, 10);
+        players[idx].stars += 1;
+        sfxRight();
+        showToast('+1 ★ Kerja Sama: ' + players[idx].name + '!', players[idx].color);
+        document.getElementById('status-log').textContent = players[idx].name + ' mendapat +1 ★ Bonus Kerja Sama dari guru!';
+        renderPlayers();
+      });
+    });
+  }
+
+  function renderPawns() {
+    const layer = document.getElementById('pawn-layer');
+    const offsets = [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]];
+    layer.innerHTML = players.map((p, i) => {
+      const c = cellInfo(p.pos);
+      const leftPct = (c.cx / 1000) * 100 + offsets[i][0];
+      const topPct = (c.cy / 500) * 100 + offsets[i][1];
+      return `<div class="pawn ${i === turn ? 'active-pawn' : ''}" style="left:${leftPct}%; top:${topPct}%; background:${p.color};">${p.short}</div>`;
+    }).join('');
+  }
+
+  function openModal(tagText, tagColor, title, desc, opts, onDone, showTimer) {
+    const modal = document.getElementById('modal');
+    const tag = document.getElementById('m-tag');
+    const fb = document.getElementById('m-fb');
+    const optsEl = document.getElementById('m-opts');
+    const closeBtn = document.getElementById('m-close');
+    const tBox = document.getElementById('timer-box');
+
+    tag.textContent = tagText;
+    tag.style.background = tagColor;
+    document.getElementById('m-title').textContent = title;
+    document.getElementById('m-desc').textContent = desc;
+    fb.classList.add('hidden');
+    fb.textContent = '';
+    optsEl.innerHTML = '';
+    resetTimer();
+    tBox.classList.toggle('hidden', !showTimer);
+
+    if (opts && opts.length) {
+      closeBtn.disabled = true;
+      opts.forEach((optText, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'm-opt';
+        b.textContent = optText;
+        b.addEventListener('click', () => {
+          optsEl.querySelectorAll('button').forEach(x => x.disabled = true);
+          onDone(idx, b, fb, closeBtn);
+        });
+        optsEl.appendChild(b);
+      });
+    } else {
+      closeBtn.disabled = false;
+      closeBtn.onclick = null;
+    }
+
+    closeBtn.onclick = () => {
+      stopTimer();
+      modal.classList.add('hidden');
+      if (onDone && !opts) onDone();
+      else finishTurn();
+    };
+    modal.classList.remove('hidden');
+  }
+
+  function finishTurn() {
+    if (players[turn].pos >= 50) {
+      gameOver = true;
+      busy = false;
+      document.getElementById('btn-roll').disabled = true;
+      document.getElementById('status-log').textContent = players[turn].name + ' mencapai FINISH (Kotak 50)!';
+      sfxWin();
+      launchConfetti(140);
+      setTimeout(() => launchConfetti(90), 420);
+      openModal('JUARA BHINNEKA!', '#d97706', players[turn].name + ' Menang!', 'Selamat! Total Bintang: ★ ' + players[turn].stars + '. Semua kelompok hebat karena sudah belajar menghargai keberagaman bersama-sama!', null, () => {}, false);
+      return;
+    }
+    if (lastRolled === 6) {
+      lastRolled = 0;
+      busy = false;
+      document.getElementById('btn-roll').disabled = false;
+      sfxBonus6();
+      showToast('DADU 6! BONUS LEMPAR!', '#d97706');
+      document.getElementById('status-log').textContent = players[turn].name + ' dapat angka 6! Silakan lempar dadu sekali lagi!';
+      renderPlayers();
+      renderPawns();
+      return;
+    }
+    turn = (turn + 1) % players.length;
+    busy = false;
+    document.getElementById('btn-roll').disabled = false;
+    renderPlayers();
+    renderPawns();
+  }
+
+  function handleLanding(p) {
+    const ladder = ladders.find(l => l.from === p.pos);
+    if (ladder) {
+      document.getElementById('status-log').textContent = `${p.name} naik tangga (${ladder.label}) ke kotak ${ladder.to}!`;
+      sfxLadder();
+      showToast('▲ NAIK TANGGA! ' + ladder.label, '#16a34a');
+      launchConfetti(55);
+      p.pos = ladder.to;
+      renderPawns();
+      renderPlayers();
+      openModal('TANGGA PERILAKU BAIK ▲', '#16a34a', ladder.label, ladder.desc, null, finishTurn, false);
+      return;
+    }
+
+    const snake = snakes.find(s => s.from === p.pos);
+    if (snake) {
+      document.getElementById('status-log').textContent = `${p.name} terkena ular (${snake.label}) dan turun ke kotak ${snake.to}.`;
+      sfxSnake();
+      showToast('▼ TURUN ULAR! ' + snake.label, '#dc2626');
+      const stage = document.querySelector('.board-stage');
+      stage.classList.remove('shake');
+      void stage.offsetWidth;
+      stage.classList.add('shake');
+      p.pos = snake.to;
+      renderPawns();
+      renderPlayers();
+      openModal('ULAR PELANGGARAN ▼', '#dc2626', snake.label, snake.desc, null, finishTurn, false);
+      return;
+    }
+
+    const mKind = missionSquares[p.pos];
+    if (mKind) {
+      const pool = cards[mKind];
+      const order = cardOrder[mKind];
+      const item = pool[order[cardIdx[mKind] % order.length]];
+      cardIdx[mKind] += 1;
+      const col = mKind === 'TAHU' ? '#2563eb' : (mKind === 'AKSI' ? '#16a34a' : '#d97706');
+
+      if (item.promptOnly) {
+        p.stars += 1;
+        renderPlayers();
+        sfxRight();
+        showToast('♥ KARTU SIKAP! +1 ★', '#d97706');
+        openModal('KARTU SIKAP ♥', col, 'Refleksi Jujur (+1 Bintang)', item.q + ' — ' + item.guide, null, finishTurn, true);
+      } else {
+        openModal('KARTU ' + mKind, col, 'Tantangan ' + mKind, item.q, item.opts, (chosen, btn, fb, closeBtn) => {
+          stopTimer();
+          fb.classList.remove('hidden');
+          closeBtn.disabled = false;
+          if (chosen === item.ans) {
+            btn.classList.add('right');
+            p.stars += 1;
+            sfxRight();
+            launchConfetti(48);
+            showToast('BENAR! +1 ★', '#16a34a');
+            fb.textContent = item.ok + ' (+1 Bintang!)';
+          } else {
+            btn.classList.add('wrong');
+            sfxWrong();
+            fb.textContent = 'Kurang tepat. ' + item.ok;
+          }
+          renderPlayers();
+        }, true);
+      }
+      return;
+    }
+
+    finishTurn();
+  }
+
+  function rollDice() {
+    if (busy || gameOver) return;
+    busy = true;
+    document.getElementById('btn-roll').disabled = true;
+    const face = document.getElementById('dice-face');
+    face.classList.add('rolling');
+    beep(440, 0.08, 'triangle');
+
+    let ticks = 0;
+    const rollAnim = setInterval(() => {
+      renderDice(Math.floor(Math.random() * 6) + 1);
+      beep(340 + ticks * 32, 0.04, 'triangle');
+      ticks += 1;
+      if (ticks >= 7) {
+        clearInterval(rollAnim);
+        face.classList.remove('rolling');
+        const rolled = Math.floor(Math.random() * 6) + 1;
+        lastRolled = rolled;
+        renderDice(rolled);
+        const p = players[turn];
+        const target = Math.min(50, p.pos + rolled);
+        document.getElementById('status-log').textContent = `${p.name} melempar dadu ${rolled} dan melangkah ke kotak ${target}.`;
+
+        const hop = setInterval(() => {
+          if (p.pos < target) {
+            p.pos += 1;
+            beep(520 + p.pos * 4, 0.05, 'sine');
+            renderPawns();
+            renderPlayers();
+          } else {
+            clearInterval(hop);
+            handleLanding(p);
+          }
+        }, 230);
+      }
+    }, 75);
+  }
+
+  // Events
+  document.getElementById('btn-roll').addEventListener('click', rollDice);
+  document.getElementById('btn-restart').addEventListener('click', initGame);
+  document.getElementById('player-count').addEventListener('change', initGame);
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? 'Suara: Nyala' : 'Suara: Bisu';
+  });
+  const guideModal = document.getElementById('guide-modal');
+  function switchGuideTab(tabId) {
+    document.querySelectorAll('.g-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    document.querySelectorAll('.g-panel').forEach(panel => {
+      panel.classList.toggle('active', panel.id === tabId);
+    });
+  }
+  document.getElementById('gtab-cp').addEventListener('click', () => switchGuideTab('panel-cp'));
+  document.getElementById('gtab-aturan').addEventListener('click', () => switchGuideTab('panel-aturan'));
+  document.getElementById('gtab-cara').addEventListener('click', () => switchGuideTab('panel-cara'));
+  document.getElementById('gtab-alt').addEventListener('click', () => switchGuideTab('panel-alt'));
+
+  document.getElementById('btn-info-modal').addEventListener('click', () => {
+    beep(600, 0.05, 'sine');
+    switchGuideTab('panel-cp');
+    guideModal.classList.remove('hidden');
+  });
+  document.getElementById('g-close').addEventListener('click', () => {
+    beep(500, 0.04, 'sine');
+    guideModal.classList.add('hidden');
+  });
+
+  // Init
+  drawBoardSVG();
+  initGame();
+})();
+</script>
+</body>
+</html>
